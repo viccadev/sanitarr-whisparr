@@ -9,7 +9,22 @@ pub struct Config {
     pub jellyfin: JellyfinConfig,
     pub radarr: RadarrConfig,
     pub sonarr: SonarrConfig,
+    #[serde(default)]
+    pub whisparr: Option<WhisparrConfig>,
     pub download_clients: DownloadClientsConfig,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WhisparrConfig {
+    pub base_url: String,
+    pub api_key: String,
+    #[serde(with = "humantime_serde", default)]
+    pub retention_period: Option<Duration>,
+    #[serde(default)]
+    pub tags_to_keep: Vec<String>,
+    #[serde(default)]
+    pub unmonitor_watched: bool,
 }
 
 #[derive(Deserialize)]

@@ -2,11 +2,13 @@ mod jellyfin_client;
 mod radarr_client;
 mod sonarr_client;
 mod torrent_clients;
+mod whisparr_client;
 
 pub use jellyfin_client::{Item, ItemsFilter, JellyfinClient, UserId};
 use log::trace;
-pub use radarr_client::{Movie, MovieEditor, RadarrClient};
+pub use radarr_client::{HistoryRecord, Movie, MovieEditor, RadarrClient};
 pub use sonarr_client::{Episode, SeriesInfo, SonarrClient};
+pub use whisparr_client::{WhisparrClient, WhisparrMovie};
 #[cfg(test)]
 pub use sonarr_client::{Season, SeasonStatistics, SeriesStatistics};
 pub use torrent_clients::{DelugeClient, QbittorrentClient, TorrentClient, TorrentClientKind};

@@ -32,12 +32,18 @@ impl QbittorrentClient {
 
         let sid_cookie = response
             .cookies()
-            .find(|c| c.name().to_lowercase().trim() == "sid")
-            .map(|c| c.value().to_owned())
-            .unwrap_or_default();
+            .find(|c| {
+                let name = c.name().to_ascii_lowercase();
+                // qBittorrent >= 5.2 renamed the session cookie from `SID` to
+                // `QBT_SID_<port>`
+                name == "sid" || name.starts_with("qbt_sid")
+            })
+            .map(|c| (c.name().to_owned(), c.value().to_owned()))
+            .unwrap_or_else(|| ("SID".to_owned(), String::new()));
 
         let mut default_headers = HeaderMap::new();
-        let mut header_value = HeaderValue::from_str(&format!("SID={sid_cookie}"))?;
+        let mut header_value =
+            HeaderValue::from_str(&format!("{}={}", sid_cookie.0, sid_cookie.1))?;
         header_value.set_sensitive(true);
         default_headers.insert(COOKIE, header_value);
 

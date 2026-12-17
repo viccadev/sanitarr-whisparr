@@ -113,11 +113,16 @@ pub struct Item {
     pub series_id: Option<String>,
     pub index_number: Option<u32>,
     pub parent_index_number: Option<u32>,
+    path: Option<String>,
     provider_ids: Option<ProviderIds>,
     user_data: Option<ItemUserData>,
 }
 
 impl Item {
+    pub fn path(&self) -> Option<&str> {
+        self.path.as_deref()
+    }
+
     pub fn tmdb_id(&self) -> Option<&str> {
         self.provider_ids.as_ref()?.tmdb.as_deref()
     }
@@ -253,7 +258,7 @@ impl<'a> ItemsFilter<'a> {
             .recursive()
             .played()
             .favorite(false)
-            .fields(&["ProviderIds"])
+            .fields(&["ProviderIds", "Path"])
     }
 }
 
