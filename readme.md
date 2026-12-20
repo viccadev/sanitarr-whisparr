@@ -1,4 +1,57 @@
-# Sanitarr
+# Sanitarr — Whisparr v3 fork
+
+> [!WARNING]
+> **This is a fork** of [serzhshakur/sanitarr](https://github.com/serzhshakur/sanitarr)
+> that adds **Whisparr v3** support.
+>
+> - **Written with AI assistance.** The fork's changes were developed with the
+>   help of an AI coding agent (Hermes Agent) and reviewed/tested against a
+>   live Jellyfin + Whisparr v3 + qBittorrent setup. Expect rough edges — PRs
+>   and fixes are welcome.
+> - **Only tested with Whisparr v3** (v3.6.5 "eros", image
+>   `ghcr.io/hotio/whisparr:v3`, the Radarr-like `/api/v3` API). It has not
+>   been tested with Whisparr v2, Whisparr v4 or other forks.
+> - Upstream Radarr / Sonarr / Deluge behaviour is unchanged.
+
+## Whisparr v3 support (fork addition)
+
+Whisparr v3 is movie-based like Radarr (`/api/v3/movie`, `/moviefile`,
+`/history`, `/tag`), but its scenes have no usable `tmdbId` or provider ids, so
+this fork matches watched Jellyfin items to Whisparr scenes **by file path**:
+
+- primary key: the last two path components (parent folder + file name),
+  lowercased — this tolerates different mount prefixes between Jellyfin and
+  Whisparr (e.g. `/media/porn/...` vs `/porn/...`);
+- fallback: UUIDs found in the Jellyfin path looked up against UUIDs in the
+  Whisparr `moviefile` paths.
+
+Enable it by adding an optional `[whisparr]` section to your config (see
+`example.config.toml`):
+
+```toml
+[whisparr]
+base_url = "http://localhost:6969"
+api_key = "your-whisparr-api-key"
+tags_to_keep = ["keep", "no_remove"]
+retention_period = "1d"
+# unmonitor watched scenes to prevent further downloads.
+# Defaults to `false`
+unmonitor_watched = false
+```
+
+Caveats:
+
+- Deletion goes through Whisparr's `DELETE /api/v3/movie/{id}?deleteFiles=true`
+  plus the torrent in the download client; scenes whose Jellyfin path no longer
+  matches any `moviefile` entry are skipped and logged.
+- The fork also fixes qBittorrent ≥ 5.2, which renamed the session cookie
+  `SID` → `QBT_SID_<port>` (upstream got `403 Forbidden` on
+  `/api/v2/torrents/*` with an empty cookie).
+- Only Whisparr v3 was exercised — testing with other versions is on you.
+
+---
+
+# Sanitarr (upstream)
 
 Sanitarr is a tool designed to clean up your media library by integrating with
 the [**\*arr**](https://wiki.servarr.com/) stack (Radarr, Sonarr), Jellyfin and
@@ -48,6 +101,16 @@ retention_period = "1w"
 # Defaults to `false`
 unmonitor_watched = false
 
+# Optional: Whisparr v3 (only tested with v3 — see the fork notice at the top).
+[whisparr]
+base_url = "http://localhost:6969"
+api_key = "sadfa2345234asdfasd2345234"
+tags_to_keep = ["keep", "no_remove"]
+retention_period = "1d"
+# unmonitor watched scenes to prevent further downloads.
+# Defaults to `false`
+unmonitor_watched = false
+
 # You can configure multiple download clients running in your system. Currently
 # only 'qBittorrent' and 'Deluge' are supported. Which client to delete a
 # specific torrent from will be decided automatically based on the API response
@@ -74,8 +137,8 @@ installed](https://www.rust-lang.org/tools/install). Clone the repository and
 run the following commands:
 
 ```sh
-git clone https://github.com/serzhshakur/sanitarr.git
-cd sanitarr
+git clone https://github.com/viccadev/sanitarr-whisparr.git
+cd sanitarr-whisparr
 cargo build --release
 ```
 
@@ -91,9 +154,10 @@ command](https://www.gnu.org/software/coreutils/manual/html_node/sleep-invocatio
 
 ### Pre-built Docker image
 
-Docker images are regularly published to [ghcr.io
-registry](https://github.com/serzhshakur/sanitarr/pkgs/container/sanitarr). Note
-that currently only amd64 images are published.
+This fork has **no prebuilt image** — build it locally (see below). The upstream
+project publishes images to [ghcr.io
+registry](https://github.com/serzhshakur/sanitarr/pkgs/container/sanitarr), but
+they do **not** include the Whisparr v3 support added here.
 
 ### Build locally
 
@@ -124,7 +188,7 @@ You can also use Docker Compose to run Sanitarr. Below is an example
 ```yaml
 services:
   sanitarr:
-    image: ghcr.io/serzhshakur/sanitarr:latest
+    image: sanitarr-whisparr:local
     container_name: sanitarr
     network_mode: "host"
     pull_policy: never
@@ -170,10 +234,10 @@ You can also specify the log level using the `LOG_LEVEL` environment variable:
 LOG_LEVEL="off,sanitarr=debug" sanitarr
 ```
 
-## Support the Project
+## Support upstream Sanitarr
 
 If you find Sanitarr useful and want to support its development, consider buying
-me a ~~coffee~~ beer. Your support helps keep this project maintained and
+the upstream author a ~~coffee~~ beer. Your support helps keep this project maintained and
 improved.
 
 [![Buy Me A
