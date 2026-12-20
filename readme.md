@@ -11,6 +11,10 @@
 > - **Only tested with Whisparr v3** (v3.6.5 "eros", image
 >   `ghcr.io/hotio/whisparr:v3`, the Radarr-like `/api/v3` API). It has not
 >   been tested with Whisparr v2, Whisparr v4 or other forks.
+> - **Unmaintained — take it over.** I do not plan to maintain this fork
+>   (no spare time), so issues/PRs here may go unanswered. If you want it,
+>   clone it and take over, or send parts of it upstream
+>   ([upstream issue #25](https://github.com/serzhshakur/sanitarr/issues/25)).
 > - Upstream Radarr / Sonarr / Deluge behaviour is unchanged.
 
 ## Whisparr v3 support (fork addition)
